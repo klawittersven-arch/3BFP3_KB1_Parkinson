@@ -195,6 +195,23 @@ const neu = (o) => eintrag(Object.assign({ raum: 'r1', v: 2, falsch: [] }, o));
   pruefe(r.status === 204 && (await standVon(e)).length === 2, 'altes Gerät meldet weiter in denselben Eintrag');
 }
 {
+  // Zeitpunkt „fertig“ bleibt, auch wenn später noch Meldungen kommen
+  const e = umgebung('k');
+  const echt = Date.now;
+  let uhr = 1_000_000_000_000;
+  Date.now = () => uhr;
+  await post(e, '/fortschritt', neu({ geraet: G('1'), name: 'Zoe', geloest: 5, erster: 5 }));
+  pruefe(!(await standVon(e))[0].uebungen.ab1a.fertig, 'noch nicht fertig → kein Zeitpunkt');
+  uhr += 60000;
+  await post(e, '/fortschritt', neu({ geraet: G('1'), name: 'Zoe', geloest: 10, erster: 9 }));
+  uhr += 600000;
+  await post(e, '/fortschritt', neu({ geraet: G('1'), name: 'Zoe', geloest: 0, erster: 0 }));
+  await post(e, '/fortschritt', neu({ geraet: G('1'), name: 'Zoe', geloest: 10, erster: 10 }));
+  const u = (await standVon(e))[0].uebungen.ab1a;
+  Date.now = echt;
+  pruefe(u.fertig === 1_000_000_060_000 && u.geloest === 10, 'Zeitpunkt „fertig“ = erstes Fertigwerden, bleibt danach gleich');
+}
+{
   // Gleichzeitige Meldungen direkt nach einem Neustart des Servers gehen nicht verloren
   const e = umgebung('k');
   await Promise.all([1, 2, 3, 4].map((i) => post(e, '/fortschritt', neu({ geraet: G(String(i)), name: 'Kind' + 'abcd'[i - 1], geloest: i, erster: i }))));

@@ -42,21 +42,15 @@ anderen Übungen oder einer Übersicht. Die Startseite (https://klawittersven-ar
 
 ## Lehrerseite für den Beamer
 
-- Je Arbeitsblatt ein eigener Link (`lehrer-ab1.html`, `lehrer-ab2.html`), je Übung eine Spalte:
-  „17 von 22 fertig“, Balken und **alle Namen mit ihrem Stand** (✓ = fertig, 6/10 = dabei, – = noch nicht begonnen).
-  ⚠ heißt: fertig, aber beim ersten Versuch zu oft falsch (durchgeklickt?).
-- Darunter: **„Oft falsch beim ersten Versuch“** – die drei Karten, die Sie besprechen sollten.
-- **Besprechen:** Karte in dieser Liste antippen → sie erscheint groß auf dem Beamer, mit Aussage und Antwortknöpfen.
-  Bei den falschen Antworten steht, wie viele sie zuerst gewählt haben (ohne Namen); die Lösung bleibt verdeckt.
-  Vorschlag: „9 von Ihnen haben ‚richtig gehandelt‘ gewählt – was spricht dafür? Was dagegen?“ → **Auflösen**
-  zeigt die richtige Antwort und die Erklärung. „Nächste Karte →“ (oder Pfeiltaste), Esc schließt.
-  Höchstens zwei Karten pro Übung, direkt vor der passenden Aufgabe auf dem Arbeitsblatt.
-- Die Anzeige aktualisiert sich alle 5 Sekunden (`aktualisierenSekunden` in `docs/einstellungen.js`).
-- Einen unpassenden Namen entfernen: mit der Maus über den Namen fahren → **×**.
-- **Liste leeren (neue Stunde):** löscht alle Namen dieses Arbeitsblatts. Ohne Leeren werden die Einträge
-  nach 12 Stunden ohne Aktivität automatisch gelöscht.
-- Der Schlüssel steht nur beim ersten Öffnen in der Adresse (`#k=…`). Die Seite merkt ihn sich in diesem Browser
-  und entfernt ihn aus der Adresszeile – auf dem Beamer ist er also nicht zu sehen.
+- **Jeder Name steht nur einmal** – in der Spalte der Übung, an der die Person gerade arbeitet (mit Stand, z. B. „6/10“;
+  gestrichelt = noch nicht begonnen). Oben in jeder Spalte: „5 gerade hier · 12 fertig“.
+- **Spalte „Ziel“:** Wer alle Übungen gelöst hat, steht hier in der Reihenfolge des Fertigwerdens mit Uhrzeit –
+  Platz 1 🏆, Platz 2–4 🥇🥈🥉, Top 10 mit Platz, danach „Auch fertig: …“ ohne Platz. ⚠ = beim ersten Versuch zu oft falsch.
+- **🏆 Siegerehrung** (Knopf unten): Treppchen, Plätze 4 → 3 → 2 → 1 nacheinander aufdecken (Knopf, Leertaste oder →),
+  bei Platz 1 Konfetti; Esc schließt.
+- **„Oft falsch beim ersten Versuch“** steht unter den Spalten → Karte antippen → **Besprechen** groß auf dem Beamer,
+  **Auflösen** zeigt die Lösung.
+- Namen entfernen (× beim Namen), **Liste leeren** für eine neue Stunde; sonst automatisches Löschen nach 12 Stunden.
 
 ## Fortschrittsanzeige einrichten (einmalig, ca. 10 Minuten)
 
