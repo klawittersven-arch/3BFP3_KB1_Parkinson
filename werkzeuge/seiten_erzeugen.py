@@ -3,8 +3,9 @@ Aufruf: python3 werkzeuge/seiten_erzeugen.py   (nur nötig, wenn eine Übung daz
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-IDS = ["ab1a", "ab1b", "ab1c", "ab2a", "ab2b", "ab2c"]
-RAEUME = {"ab1": "AB 1 – Therapie und Medikamente", "ab2": "AB 2 – Parkinson im Krankenhaus"}
+IDS = ["ab1a", "ab1b", "ab1c", "ab2a", "ab2b", "ab2c", "tb2ab1x"]
+RAEUME = {"ab1": "AB 1 – Therapie und Medikamente", "ab2": "AB 2 – Parkinson im Krankenhaus",
+          "tb2-ab1": "Themenblock II – Bedürfnisse am Lebensende"}
 
 VORLAGE = """<!DOCTYPE html>
 <html lang="de">

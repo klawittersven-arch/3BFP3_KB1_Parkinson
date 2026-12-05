@@ -18,8 +18,11 @@ anderen Übungen oder einer Übersicht. Die Startseite (https://klawittersven-ar
 | AB 2 – Parkinson im Krankenhaus | Übung 1: Off-Phase oder Notfall? → Aufgabe 1 | `…/ab2a.html` |
 | | Übung 2: Akinetische Krise – was tun? (sofort / nach Anordnung / nicht tun) → Aufgabe 2 | `…/ab2b.html` |
 | | Für die Schnellen: Sturzgefahr sortieren (P / RF / R / anderes Problem) → Aufgabe 3 | `…/ab2c.html` |
+| **Themenblock II** – AB „Sterbende Menschen begleiten – Bedürfnisse am Lebensende“ | Für die Schnellen: Passt das zur Begleitung? (P / N) – nach Aufgabe 2 | `…/tb2ab1x.html` |
 
-**Lehrerseiten (Beamer):** `…/lehrer-ab1.html#k=IHR-SCHLÜSSEL` und `…/lehrer-ab2.html#k=IHR-SCHLÜSSEL`
+**Lehrerseiten (Beamer):** `…/lehrer-ab1.html#k=IHR-SCHLÜSSEL`, `…/lehrer-ab2.html#k=IHR-SCHLÜSSEL` und für Themenblock II `…/lehrer-tb2-ab1.html#k=IHR-SCHLÜSSEL`
+
+Übungen späterer Themenblöcke (Kürzel `tb2…`) haben in `docs/inhalte.js` eine eigene `kopfzeile` (z. B. „KB I – Sterben und Tod“) und einen eigenen Raum für die Lehrerseite.
 
 ## So funktioniert eine Übung
 
@@ -93,7 +96,7 @@ der Datei. Auf GitHub: Datei öffnen → Stift („Edit this file“) → änder
 
 ## QR-Codes
 
-`qr/qr_ab1a.png` … `qr/qr_ab2c.png` (Fehlerkorrektur M, Ruhezone 4 Module) – bereits in die Arbeitsblätter
+`qr/qr_ab1a.png` … `qr/qr_ab2c.png` und `qr/qr_tb2ab1x.png` (Fehlerkorrektur M, Ruhezone 4 Module) – bereits in die Arbeitsblätter
 eingesetzt. Neu erzeugen: `python3 werkzeuge/qr_erzeugen.py` (benötigt `segno` oder `opencv-python`).
 Die Arbeitsblätter und Musterlösungen liegen bewusst **nicht** in diesem Repository, denn es ist öffentlich.
 

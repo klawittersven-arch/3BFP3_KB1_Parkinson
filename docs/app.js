@@ -96,8 +96,9 @@
   if (!zustand || zustand.length !== U.karten.length) zustand = leererZustand();
 
   // ---------- Seite aufbauen ----------
-  document.title = U.titel + ' – ' + A.kopfzeile;
-  document.getElementById('kopfzeile').textContent = A.kopfzeile + ' · ' + U.ab;
+  var kopf = U.kopfzeile || A.kopfzeile; // Übungen späterer Themenblöcke haben eine eigene Kopfzeile
+  document.title = U.titel + ' – ' + kopf;
+  document.getElementById('kopfzeile').textContent = kopf + ' · ' + U.ab;
   document.getElementById('titel').textContent = U.titel;
   document.getElementById('anweisung').innerHTML = fmt(U.anweisung);
   document.getElementById('noch-einmal').textContent = A.nochEinmal;

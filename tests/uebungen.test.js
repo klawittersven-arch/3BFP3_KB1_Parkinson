@@ -13,7 +13,7 @@ const DOCS = path.join(__dirname, '..', 'docs');
 const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const SERVER = 'https://fortschritt.test';
 const SCHLUESSEL = 'test-schluessel';
-const IDS = ['ab1a', 'ab1b', 'ab1c', 'ab2a', 'ab2b', 'ab2c'];
+const IDS = ['ab1a', 'ab1b', 'ab1c', 'ab2a', 'ab2b', 'ab2c', 'tb2ab1x'];
 
 function webserver() {
   return new Promise(ok => {
