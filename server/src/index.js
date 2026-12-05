@@ -1,12 +1,13 @@
 // Cloudflare Worker: nimmt den Fortschritt der Handys entgegen und liefert ihn an die Lehrerseite.
-//   POST /fortschritt   (Handy)          {raum, uebung, geraet, name, geloest, gesamt, erster, falsch}
+//   POST /fortschritt   (Handy)          {raum, uebung, geraet, name, geloest, gesamt, erster, falsch, v, bestaetigt}
+//                       → 204 ok · 409 {konflikt: {art: 'gleich'|'vorname', namen}} (Name schon vergeben) · 429 voll
 //   GET  /stand?raum=ab1&k=SCHLÜSSEL     (Lehrerseite)
 //   POST /entfernen     {raum, k, id}    (Lehrerseite: einen Namen entfernen)
 //   POST /leeren        {raum, k}        (Lehrerseite: neue Stunde)
 // Der Lehrer-Schlüssel wird im Cloudflare-Dashboard als Secret LEHRER_SCHLUESSEL hinterlegt.
 // Pro Raum (= Arbeitsblatt) gibt es ein Durable Object, das die Daten hält.
 
-import { pruefeEintrag, pruefeRaum, aufraeumen, eintragen, stand, entfernen, gleich } from './logik.js';
+import { pruefeEintrag, pruefeRaum, aufraeumen, eintragen, stand, entfernen, gleich, umbauen, leer } from './logik.js';
 
 const KOPF = {
   'Access-Control-Allow-Origin': '*',
@@ -57,6 +58,7 @@ export default {
       const p = pruefeEintrag(d);
       if (p.fehler) return antwort(400, { fehler: p.fehler });
       const r = await anRaum(env, p.eintrag.raum, 'eintragen', p.eintrag);
+      if (r.status === 409) return antwort(409, await r.json());
       return antwort(r.status === 200 ? 204 : 429);
     }
 
@@ -91,11 +93,16 @@ export class Raum {
     this.state = state;
     this.env = env;
     this.daten = null;
+    this.laden = null;
   }
 
-  async lade() {
-    if (this.daten === null) this.daten = (await this.state.storage.get('daten')) || {};
-    return this.daten;
+  // Nur einmal laden – auch wenn nach einem Neustart mehrere Anfragen gleichzeitig kommen
+  // (sonst könnte eine Anfrage die Änderung einer anderen überschreiben).
+  lade() {
+    if (!this.laden) {
+      this.laden = this.state.storage.get('daten').then((d) => { this.daten = umbauen(d); return this.daten; });
+    }
+    return this.laden;
   }
 
   async sichere() {
@@ -112,14 +119,16 @@ export class Raum {
     let ergebnis = {};
 
     if (aktion === 'eintragen') {
-      const ok = eintragen(daten, nutzlast, jetzt, () => crypto.randomUUID().replace(/-/g, '').slice(0, 10));
-      if (ok) geaendert = true; else status = 429;
+      const e = eintragen(daten, nutzlast, jetzt, () => crypto.randomUUID().replace(/-/g, '').slice(0, 10));
+      if (e.ok) geaendert = true;
+      else if (e.konflikt) { status = 409; ergebnis = { konflikt: e.konflikt }; }
+      else status = 429;
     } else if (aktion === 'stand') {
       ergebnis = stand(daten, jetzt);
     } else if (aktion === 'entfernen') {
       if (entfernen(daten, nutzlast.id)) geaendert = true;
     } else if (aktion === 'leeren') {
-      for (const g of Object.keys(daten)) delete daten[g];
+      Object.assign(daten, leer());
       geaendert = true;
     } else {
       status = 404;

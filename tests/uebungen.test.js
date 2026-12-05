@@ -28,42 +28,7 @@ function webserver() {
   });
 }
 
-// Nachgebildeter Fortschritts-Server (gleiche Schnittstelle wie server/src/index.js)
-function fortschrittsServer() {
-  const raeume = {};
-  const posts = [];
-  let nr = 0;
-  const kopf = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
-  return {
-    posts, raeume,
-    async route(route) {
-      const req = route.request();
-      const url = new URL(req.url());
-      if (req.method() === 'POST' && url.pathname === '/fortschritt') {
-        const d = JSON.parse(req.postData());
-        posts.push(d);
-        const r = raeume[d.raum] = raeume[d.raum] || {};
-        const p = r[d.geraet] = r[d.geraet] || { id: 'id' + (++nr), uebungen: {} };
-        p.name = d.name; p.t = Date.now();
-        p.uebungen[d.uebung] = { geloest: d.geloest, gesamt: d.gesamt, erster: d.erster, falsch: d.falsch, t: Date.now() };
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      if (req.method() === 'GET' && url.pathname === '/stand') {
-        if (url.searchParams.get('k') !== SCHLUESSEL) return route.fulfill({ status: 401, headers: kopf, body: '{}' });
-        const r = raeume[url.searchParams.get('raum')] || {};
-        return route.fulfill({ status: 200, headers: kopf, body: JSON.stringify({ jetzt: Date.now(), eintraege: Object.values(r) }) });
-      }
-      if (req.method() === 'POST' && (url.pathname === '/leeren' || url.pathname === '/entfernen')) {
-        const d = JSON.parse(req.postData());
-        if (d.k !== SCHLUESSEL) return route.fulfill({ status: 401, headers: kopf });
-        const r = raeume[d.raum] || {};
-        for (const g of Object.keys(r)) if (url.pathname === '/leeren' || r[g].id === d.id) delete r[g];
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      return route.fulfill({ status: 404, headers: kopf });
-    }
-  };
-}
+const fortschrittsServer = require('./server-nachbau');
 
 (async () => {
   global.window = {};
@@ -160,7 +125,7 @@ function fortschrittsServer() {
   }
 
   /* ---------------- Teil B: Namenseingabe und Fortschritt senden ---------------- */
-  const fs1 = fortschrittsServer();
+  const fs1 = await fortschrittsServer(SCHLUESSEL);
   async function kontextMitServer(optionen) {
     const ctx = await browser.newContext(optionen);
     await ctx.route('**/einstellungen.js', async route => {
@@ -180,13 +145,14 @@ function fortschrittsServer() {
     await page.goto(basis + 'ab1a.html');
     pruefe(await page.locator('#name-bereich').isVisible(), 'B: Namenseingabe erscheint');
     pruefe(await page.locator('#uebung-teil').isHidden(), 'B: Karten erst nach dem Namen');
-    for (const falscherName of ['Lena', 'L K.', 'Arsch K.', '<b>x</b> K.']) {
+    for (const falscherName of ['L', 'L K.', 'Arsch K.', '<b>x</b> K.', 'Lena 2']) {
       await page.fill('#name-feld', falscherName);
       await page.click('#name-form button[type=submit]');
       pruefe(await page.locator('#name-fehler').isVisible() && await page.locator('#uebung-teil').isHidden(), `B: ungültiger Name abgelehnt: ${falscherName}`);
     }
     await page.fill('#name-feld', '  lena   kraus ');
     await page.click('#name-form button[type=submit]');
+    await page.waitForTimeout(200);
     pruefe(await page.locator('#uebung-teil').isVisible(), 'B: Karten nach gültigem Namen sichtbar');
     pruefe((await page.locator('#name-zeile').innerText()).includes('Lena K.'), 'B: Name wird zu „Lena K.“');
     await page.waitForTimeout(200);
@@ -209,6 +175,7 @@ function fortschrittsServer() {
     pruefe(await page.locator('#name-bereich').isVisible(), 'B: Name lässt sich ändern');
     await page.fill('#name-feld', 'Anna-Lena K.');
     await page.click('#name-form button[type=submit]');
+    await page.waitForTimeout(200);
     pruefe((await page.locator('#name-zeile').innerText()).includes('Anna-Lena K.'), 'B: geänderter Name');
     for (let i = 0; i < 10; i++) await page.locator('.karte').nth(i).locator(`button[data-kuerzel="${[].concat(I.ab1b.karten[i].richtig)[0]}"]`).click();
     await page.waitForTimeout(200);
@@ -292,7 +259,7 @@ function fortschrittsServer() {
     pruefe((await page.locator('#l-status').innerText()).includes('4 angemeldet'), 'C: Statuszeile');
     await page.screenshot({ path: path.join(__dirname, 'lehrer-ab1.png') });
     // Aktualisierung: neuer Fortschritt erscheint ohne Neuladen
-    fs1.raeume.ab1['f'.repeat(32)] = { id: 'neu1', name: 'Paul F.', t: Date.now(), uebungen: { ab1a: { geloest: 10, gesamt: 10, erster: 10, falsch: [], t: Date.now() } } };
+    fs1.setze('ab1', 'Paul F.', { ab1a: { geloest: 10, gesamt: 10, erster: 10, falsch: [], t: Date.now() } });
     await page.waitForTimeout(5600);
     pruefe(/^3 von 5 fertig/.test(await a.locator('.l-zahl').innerText()), 'C: Anzeige aktualisiert sich selbst');
     // Entfernen eines Namens
@@ -314,6 +281,83 @@ function fortschrittsServer() {
     const echteFehler = fehler.filter(f => !/status of 401/.test(f)); // 401 beim absichtlich falschen Schlüssel
     pruefe(echteFehler.length === 0, 'Teil C: keine Konsolenfehler / fremden Anfragen: ' + echteFehler.join(' | '));
     await ctx.close();
+  }
+
+  /* ---------------- Teil D: Vorname reicht, Rückfragen, kein Doppelter, fertig bleibt fertig ---------------- */
+  {
+    const R = 'ab2', UE = 'ab2a', UD = I[UE];
+    const personen = () => fs1.L.stand(fs1.raeume[R] || fs1.L.leer(), Date.now()).eintraege;
+    const handy = async (opt = {}) => {
+      const c = await kontextMitServer({ viewport: { width: 360, height: 740 } });
+      if (opt.ohneSpeicher) await c.addInitScript(() => {
+        for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new Error('blockiert'); } });
+      });
+      const p = await c.newPage();
+      const fehler = []; beobachte(p, fehler, SERVER);
+      await p.goto(basis + UE + '.html');
+      return { c, p, fehler };
+    };
+    const melden = async (p, n) => { await p.fill('#name-feld', n); await p.click('#name-form button[type=submit]'); await p.waitForTimeout(150); };
+    const loese = async (p, anzahl) => {
+      for (let i = 0; i < anzahl; i++) await p.locator('.karte').nth(i).locator(`button[data-kuerzel="${[].concat(UD.karten[i].richtig)[0]}"]`).click();
+      await p.waitForTimeout(150);
+    };
+    // nur Vorname
+    const ben = await handy();
+    await melden(ben.p, 'ben');
+    pruefe(await ben.p.locator('#uebung-teil').isVisible() && (await ben.p.locator('#name-zeile').innerText()).includes('Ben'), 'D: nur Vorname „Ben“ wird angenommen');
+    await loese(ben.p, UD.karten.length);
+    // QR-Code noch einmal gescannt (neuer Tab, Stand 0) → am Beamer weiter fertig
+    const tab2 = await ben.c.newPage();
+    await tab2.goto(basis + UE + '.html'); await tab2.waitForTimeout(200);
+    let st = personen();
+    pruefe(st.length === 1 && st[0].uebungen[UE].geloest === UD.karten.length, 'D: neuer Tab mit 0 – am Beamer bleibt „fertig“');
+    // zweiter Browser derselben Person
+    const ben2 = await handy();
+    await melden(ben2.p, 'Ben');
+    pruefe((await ben2.p.locator('#name-bereich').innerText()).includes('gibt es hier schon') && await ben2.p.locator('#uebung-teil').isHidden(), 'D: gleicher Name → Rückfrage „Sind Sie das?“');
+    pruefe(personen().length === 1, 'D: Rückfrage legt keinen zweiten Eintrag an');
+    await ben2.p.screenshot({ path: path.join(__dirname, 'handy-rueckfrage.png') });
+    await ben2.p.locator('.konflikt-ja').click(); await ben2.p.waitForTimeout(150);
+    pruefe(await ben2.p.locator('#uebung-teil').isVisible() && personen().length === 1, 'D: „Ja, das bin ich“ → derselbe Eintrag');
+    // andere Person mit gleichem Vornamen
+    const ben3 = await handy();
+    await melden(ben3.p, 'Ben');
+    await ben3.p.click('#konflikt-nein');
+    pruefe((await ben3.p.locator('.name-hinweis').innerText()).includes('ersten Buchstaben Ihres Nachnamens') && (await ben3.p.inputValue('#name-feld')) === 'Ben ', 'D: „Nein“ → Hinweis auf den Nachnamen-Buchstaben, Feld mit „Ben “');
+    await ben3.p.screenshot({ path: path.join(__dirname, 'handy-nachname.png') });
+    await melden(ben3.p, 'Ben S');
+    st = personen();
+    pruefe(await ben3.p.locator('#uebung-teil').isVisible() && st.length === 2 && st.some(x => x.name === 'Ben S.'), 'D: „Ben S.“ neben „Ben“');
+    // gleicher Name mit Buchstabe → zweiter Buchstabe
+    const ben4 = await handy();
+    await melden(ben4.p, 'Ben S.');
+    await ben4.p.click('#konflikt-nein');
+    pruefe((await ben4.p.locator('.name-hinweis').innerText()).includes('zweiten Buchstaben') && (await ben4.p.inputValue('#name-feld')) === 'Ben S', 'D: gleicher Name mit Buchstabe → zweiter Buchstabe');
+    await melden(ben4.p, 'Ben Sa');
+    pruefe(personen().some(x => x.name === 'Ben Sa.'), 'D: „Ben Sa.“ angenommen');
+    // nur Vorname, den es mit Buchstaben schon gibt → Auswahl
+    const ole = await handy();
+    await melden(ole.p, 'Ole K.');
+    const ole2 = await handy();
+    await melden(ole2.p, 'Ole');
+    pruefe((await ole2.p.locator('.konflikt-ja').innerText()).includes('Ole K.'), 'D: nur „Ole“ bei vorhandenem „Ole K.“ → „Ja, ich bin Ole K.“');
+    await ole2.p.locator('.konflikt-ja').click(); await ole2.p.waitForTimeout(150);
+    pruefe((await ole2.p.locator('#name-zeile').innerText()).includes('Ole K.') && personen().filter(x => x.name.startsWith('Ole')).length === 1, 'D: danach angemeldet als „Ole K.“, ein Eintrag');
+    // Browser ohne Speicher: trotzdem nur ein Eintrag
+    const ida = await handy({ ohneSpeicher: true });
+    await melden(ida.p, 'Ida M.');
+    await loese(ida.p, 4);
+    st = personen().filter(x => x.name === 'Ida M.');
+    pruefe(st.length === 1 && st[0].uebungen[UE].geloest === 4, 'D: Browser ohne Speicher → ein Eintrag mit 4 gelöst (vorher 5 Einträge)');
+    // gespeicherter Name trifft in einem anderen Raum auf denselben Namen → Rückfrage erst dort
+    await ben3.p.goto(basis + 'ab1a.html');
+    pruefe(await ben3.p.locator('#uebung-teil').isVisible(), 'D: anderer Raum ohne Konflikt → keine Rückfrage');
+    for (const h of [ben, ben2, ben3, ben4, ole, ole2, ida]) {
+      const echt = h.fehler.filter(f => !/status of 409/.test(f));
+      pruefe(echt.length === 0, 'D: keine Konsolenfehler: ' + echt.join(' | '));
+      await h.c.close();
+    }
   }
 
   await browser.close();
