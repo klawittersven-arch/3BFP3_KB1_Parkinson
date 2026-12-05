@@ -469,44 +469,44 @@ var INHALTE = {
     kopfzeile: 'KB I – Sterben und Tod',
     raum: 'tb2-ab1',
     titel: 'Für die Schnellen: Passt das zur Begleitung?',
-    anweisung: 'Lesen Sie jede Situation. Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen? **P** = passt · **N** = passt nicht.',
+    anweisung: 'Lesen Sie jede Situation. Passt das Verhalten der Pflegekraft zur Begleitung sterbender Menschen?',
     knoepfe: [
-      { kuerzel: 'P', text: 'P – passt' },
-      { kuerzel: 'N', text: 'N – passt nicht' }
+      { kuerzel: 'P', text: '✓ Passt' },
+      { kuerzel: 'N', text: '✗ Passt nicht' }
     ],
     hilfe: {
-      titel: 'Hilfe: die sechs Bedürfnisse am Lebensende',
+      titel: 'Hilfe: die sechs Bedürfnisse am Lebensende (STAPEL)',
       punkte: [
-        '**A** Schmerzen und Beschwerden lindern',
-        '**B** In Entscheidungen eingebunden sein',
-        '**C** Sich auf den Tod vorbereiten können',
-        '**D** Das Leben abschließen',
-        '**E** Einen Beitrag für andere leisten',
-        '**F** Als einzigartige Persönlichkeit wahrgenommen werden'
+        '**S** – Schmerzen und Beschwerden lindern',
+        '**T** – Sich auf den Tod vorbereiten können',
+        '**A** – Das Leben abschließen',
+        '**P** – Als einzigartige Persönlichkeit wahrgenommen werden',
+        '**E** – In Entscheidungen eingebunden sein',
+        '**L** – Einen Beitrag für andere leisten'
       ]
     },
     mindestens: 7,
     karten: [
       { nummer: 1, text: 'Herr Brandt möchte heute nicht gewaschen werden, weil er sehr müde ist. Die Pflegefachfrau verschiebt die Körperpflege und fragt ihn später noch einmal.', richtig: 'P',
-        erklaerung: 'Passt: Herr Brandt **entscheidet mit (B)**. Die Pflege richtet sich nach seinen Wünschen – im Hier und Jetzt.', tipp: 'Wer bestimmt hier, was passiert?' },
+        erklaerung: 'Passt: Herr Brandt **entscheidet mit (E)**. Die Pflege richtet sich nach seinen Wünschen – im Hier und Jetzt.', tipp: 'Wer bestimmt hier, was passiert?' },
       { nummer: 2, text: 'Frau Lang hat Angst vor Schmerzen in der Nacht. Die Pflegekraft sagt: „Das wird schon nicht so schlimm.“', richtig: 'N',
-        erklaerung: 'Passt nicht: Die Angst vor Schmerzen ernst nehmen **(A)**. Besser: Schmerzen regelmäßig einschätzen und mit der Ärztin besprechen, was in der Nacht hilft.', tipp: 'Fühlt sich Frau Lang mit ihrer Angst ernst genommen?' },
+        erklaerung: 'Passt nicht: Die Angst vor Schmerzen ernst nehmen **(S)**. Besser: Schmerzen regelmäßig einschätzen und mit der Ärztin besprechen, was in der Nacht hilft.', tipp: 'Fühlt sich Frau Lang mit ihrer Angst ernst genommen?' },
       { nummer: 3, text: 'Herr Nowak möchte über seine Beerdigung sprechen. Die Pflegekraft wechselt schnell das Thema.', richtig: 'N',
-        erklaerung: 'Passt nicht: Herr Nowak möchte **sich auf den Tod vorbereiten (C)**. Besser: zuhören und das Gespräch zulassen.', tipp: 'Was möchte Herr Nowak – und was bekommt er?' },
+        erklaerung: 'Passt nicht: Herr Nowak möchte **sich auf den Tod vorbereiten (T)**. Besser: zuhören und das Gespräch zulassen.', tipp: 'Was möchte Herr Nowak – und was bekommt er?' },
       { nummer: 4, text: 'Herr Schmid möchte seiner Enkelin seine Briefmarkensammlung schenken. Die Pflegekraft hilft, ein Treffen zu organisieren.', richtig: 'P',
-        erklaerung: 'Passt: Herr Schmid kann noch **etwas für andere tun (E)**. Das tut vielen Sterbenden gut.', tipp: 'Hilft die Pflegekraft Herrn Schmid, seinen Wunsch zu erfüllen?' },
+        erklaerung: 'Passt: Herr Schmid kann noch **etwas für andere tun (L)**. Das tut vielen Sterbenden gut.', tipp: 'Hilft die Pflegekraft Herrn Schmid, seinen Wunsch zu erfüllen?' },
       { nummer: 5, text: 'Die Ärztin, die Pflegekraft und Herr Vogel besprechen gemeinsam, ob er noch einmal ins Krankenhaus verlegt werden möchte.', richtig: 'P',
-        erklaerung: 'Passt: Herr Vogel ist **in die Entscheidung eingebunden (B)**. Klare Absprachen nehmen Sterbenden oft Angst.', tipp: 'Wird Herr Vogel gefragt?' },
+        erklaerung: 'Passt: Herr Vogel ist **in die Entscheidung eingebunden (E)**. Klare Absprachen nehmen Sterbenden oft Angst.', tipp: 'Wird Herr Vogel gefragt?' },
       { nummer: 6, text: 'Frau Krüger ist sehr schwach und schläft viel. Das Team plant ein tägliches Gehtraining, damit sie in vier Wochen wieder allein laufen kann.', richtig: 'N',
         erklaerung: 'Passt nicht: Am Lebensende ist nicht mehr Heilung (**kurativ**) das Ziel, sondern **Lebensqualität im Hier und Jetzt**. Was Frau Krüger heute guttut, bestimmt sie selbst.', tipp: 'Was ist am Lebensende das Ziel der Pflege?' },
       { nummer: 7, text: 'Ein Pfleger fragt Herrn Weber, wer im Notfall angerufen werden soll – auch nachts.', richtig: 'P',
-        erklaerung: 'Passt: Gute Vorbereitung **(C)**. Herr Weber und seine Angehörigen wissen, was passiert, wenn es ihm schlechter geht.', tipp: 'Bereitet diese Frage auf etwas vor?' },
+        erklaerung: 'Passt: Gute Vorbereitung **(T)**. Herr Weber und seine Angehörigen wissen, was passiert, wenn es ihm schlechter geht.', tipp: 'Bereitet diese Frage auf etwas vor?' },
       { nummer: 8, text: 'Frau Berger möchte noch einmal mit ihrer Schwester sprechen, mit der sie seit Jahren zerstritten ist. Die Pflegekraft fragt, ob sie beim Anruf helfen soll.', richtig: 'P',
-        erklaerung: 'Passt: Frau Berger möchte **ihr Leben abschließen (D)** – dazu gehört, Konflikte zu lösen und Abschied zu nehmen.', tipp: 'Was ist Frau Berger am Ende ihres Lebens wichtig?' },
+        erklaerung: 'Passt: Frau Berger möchte **ihr Leben abschließen (A)** – dazu gehört, Konflikte zu lösen und Abschied zu nehmen.', tipp: 'Was ist Frau Berger am Ende ihres Lebens wichtig?' },
       { nummer: 9, text: 'Eine Pflegekraft nennt Frau Peters bei der Übergabe nur „der Tumor in Zimmer 5“.', richtig: 'N',
-        erklaerung: 'Passt nicht: Frau Peters will **als Person wahrgenommen werden (F)** – nicht als Krankheit. Das gehört zu ihrer Würde.', tipp: 'Wird Frau Peters hier als Mensch gesehen?' },
+        erklaerung: 'Passt nicht: Frau Peters will **als Person wahrgenommen werden (P)** – nicht als Krankheit. Das gehört zu ihrer Würde.', tipp: 'Wird Frau Peters hier als Mensch gesehen?' },
       { nummer: 10, text: 'Frau Yilmaz erzählt von ihrer Zeit als Schneiderin. Die Auszubildende unterbricht: „Wir müssen jetzt den Blutdruck messen.“', richtig: 'N',
-        erklaerung: 'Passt nicht: Zuhören ist hier wichtiger. Frau Yilmaz blickt auf ihr Leben zurück **(D)** und möchte **als Person gesehen werden (F)**.', tipp: 'Was ist für Frau Yilmaz in diesem Moment wichtig?' }
+        erklaerung: 'Passt nicht: Zuhören ist hier wichtiger. Frau Yilmaz blickt auf ihr Leben zurück **(A)** und möchte **als Person gesehen werden (P)**.', tipp: 'Was ist für Frau Yilmaz in diesem Moment wichtig?' }
     ],
     merksatz: 'Am Lebensende ist nicht mehr Heilung das Ziel, sondern **Würde, möglichst wenige Beschwerden und Lebensqualität – im Hier und Jetzt**. Der sterbende Mensch bestimmt den Weg: Pflegende fragen nach Wünschen, hören zu und lassen sich leiten.',
     danach: 'Stark – Sie sind fertig! Vergleichen Sie Ihre Maßnahmen aus **Aufgabe 2** noch einmal mit den Erklärungen.'
