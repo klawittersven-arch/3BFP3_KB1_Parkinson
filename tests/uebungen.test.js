@@ -274,11 +274,14 @@ const fortschrittsServer = require('./server-nachbau');
       return u;
     };
     fs1.setze('ab1', 'Zweiter', alles(9, 10));
-    fs1.setze('ab1', 'Erster', alles(5, 2));
+    fs1.setze('ab1', 'Erster', alles(5, 10));
+    fs1.setze('ab1', 'Klicker', alles(3, 2));   // am schnellsten, aber durchgeklickt (⚠)
     await page.waitForTimeout(5600);
     const rang = await page.locator('.l-rang .l-platz').allInnerTexts();
-    pruefe(rang.length === 2 && rang[0].includes('Erster') && rang[0].includes('10:05') && rang[1].includes('Zweiter'), 'C: Ziel in Reihenfolge des Fertigwerdens: ' + rang.map(x => x.replace(/\s+/g, ' ')).join(' | '));
-    pruefe(await page.locator('.l-rang .l-platz').first().locator('.l-warn').count() === 1, 'C: Durchklicken (⚠) in der Rangliste markiert');
+    pruefe(rang.length === 3 && rang[0].includes('Erster') && rang[0].includes('10:05') && rang[0].includes('🏆') && rang[1].includes('Zweiter') && rang[2].includes('Klicker'),
+      'C: Ziel in Reihenfolge des Fertigwerdens, Durchgeklickte (⚠) dahinter: ' + rang.map(x => x.replace(/\s+/g, ' ')).join(' | '));
+    pruefe(await page.locator('.l-rang .l-platz').nth(2).locator('.l-warn').count() === 1 && (await page.locator('.l-rang .l-preis').nth(2).innerText()) === '',
+      'C: Durchklicken (⚠) in der Rangliste markiert, ohne Siegeremoji');
     await page.screenshot({ path: path.join(__dirname, 'lehrer-ab1.png') });
     await page.click('#l-sieger');
     pruefe((await page.locator('#l-s-weiter').innerText()).includes('Platz 2') && await page.locator('.l-sieger .l-verdeckt').count() === 2, 'C: Siegerehrung mit zwei Plätzen, zuerst Platz 2');
