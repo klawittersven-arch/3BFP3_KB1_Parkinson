@@ -45,7 +45,7 @@ anderen Übungen oder einer Übersicht. Die Startseite (https://klawittersven-ar
 - **Jeder Name steht nur einmal** – in der Spalte der Übung, an der die Person gerade arbeitet (mit Stand, z. B. „6/10“;
   gestrichelt = noch nicht begonnen). Oben in jeder Spalte: „5 gerade hier · 12 fertig“.
 - **Spalte „Ziel“:** Wer alle Übungen gelöst hat, steht hier in der Reihenfolge des Fertigwerdens mit Uhrzeit –
-  Platz 1 🏆, Platz 2–4 🥇🥈🥉, Top 10 mit Platz, danach „Auch fertig: …“ ohne Platz. ⚠ = beim ersten Versuch zu oft falsch.
+  Platz 1–3 🥇🥈🥉, Platz 4 👍, Top 10 mit Platz, danach „Auch fertig: …“ ohne Platz. ⚠ = beim ersten Versuch zu oft falsch.
 - **🏆 Siegerehrung** (Knopf unten): Treppchen, Plätze 4 → 3 → 2 → 1 nacheinander aufdecken (Knopf, Leertaste oder →),
   bei Platz 1 Konfetti; Esc schließt.
 - **„Oft falsch beim ersten Versuch“** steht unter den Spalten → Karte antippen → **Besprechen** groß auf dem Beamer,
